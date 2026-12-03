@@ -27,7 +27,7 @@ class CaptureContext
      */
     public function addBuilderData($builder, array $data): void
     {
-        $current = $this->builders->contains($builder) ? $this->builders[$builder] : [];
+        $current = $this->builders->offsetExists($builder) ? $this->builders[$builder] : [];
         $this->builders[$builder] = array_merge($current, $data);
     }
 
@@ -37,11 +37,11 @@ class CaptureContext
      */
     public function takeBuilderData($builder): array
     {
-        if (!$this->builders->contains($builder)) {
+        if (!$this->builders->offsetExists($builder)) {
             return [];
         }
         $data = $this->builders[$builder];
-        $this->builders->detach($builder);
+        $this->builders->offsetUnset($builder);
         return $data;
     }
 
@@ -60,11 +60,11 @@ class CaptureContext
      */
     public function takeTransportData($transport): array
     {
-        if (!$this->transports->contains($transport)) {
+        if (!$this->transports->offsetExists($transport)) {
             return [];
         }
         $data = $this->transports[$transport];
-        $this->transports->detach($transport);
+        $this->transports->offsetUnset($transport);
         return $data;
     }
 }

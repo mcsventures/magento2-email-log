@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1 - 2026-12-17
+- Works on PHP 8.5: the message context no longer uses SplObjectStorage methods that PHP 8.5 deprecates (Magento turned the deprecation into an error and emails were not sent).
+
 ## 1.0.0 - 2026-12-17
 - First release.
 - Log every email that goes through Magento's mail transport in the `mconnect_email_log` table: time, status (sent, failed, not sent because email is disabled), To, Cc, Bcc, From, subject, template ID, store, order ID and order number, and the error text for failures.
