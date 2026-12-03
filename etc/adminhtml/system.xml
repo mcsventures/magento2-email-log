@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="mconnect" translate="label" sortOrder="900">
+            <label>M-Connect Media</label>
+        </tab>
+        <section id="mconnect_email_log" translate="label" type="text" sortOrder="150" showInDefault="1" showInWebsite="0" showInStore="0">
+            <class>separator-top</class>
+            <label>Email Log</label>
+            <tab>mconnect</tab>
+            <resource>Mconnect_EmailLog::config</resource>
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Email Log</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Record every email Magento sends: time, recipients, subject, template, order, and whether it was sent or failed. Logging never stops an email from being sent.</comment>
+                </field>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Keep Log For (Days)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>A daily cron job deletes older rows.</comment>
+                </field>
+            </group>
+            <group id="body" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Message Body</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Store Message Body</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Off by default. Email bodies contain customer names, addresses and order details. Needed to read a message in the admin or to resend it. Bodies over 1 MB are not stored.</comment>
+                </field>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Keep Bodies For (Days)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>The daily cron job clears stored bodies older than this. The log row itself stays until the log retention above.</comment>
+                </field>
+            </group>
+            <group id="resend" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Resend</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Allow Resend From the Admin</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Off by default. Adds a Resend button to logged messages that have a stored body. It sends the same subject and body again to the original To addresses, after a confirm step. Admin users also need the "Resend Logged Emails" role resource.</comment>
+                </field>
+            </group>
+            <group id="notice" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Disabled Email Warning</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Warn When Email Sending Is Disabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Show an admin system message when Stores > Configuration > Advanced > System > Mail Sending Settings > Disable Email Communications is Yes at default scope or for any store view.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

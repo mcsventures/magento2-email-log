@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Mconnect_EmailLog::log" title="Email Log" translate="title" module="Mconnect_EmailLog" sortOrder="70" parent="Magento_Backend::system_tools" action="mconnect_emaillog/log/index" resource="Mconnect_EmailLog::log"/>
+    </menu>
+</config>

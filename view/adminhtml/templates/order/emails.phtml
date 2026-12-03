@@ -1,0 +1,58 @@
+<?php
+/** @var \Mconnect\EmailLog\Block\Adminhtml\Order\Tab\Emails $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$formatter = $block->getFormatter();
+$rows = $block->getRows();
+$count = count($rows);
+?>
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Emails Sent for This Order')) ?></span>
+    </div>
+    <?php if ($block->isSendingDisabledForOrder()): ?>
+        <div class="message message-error">
+            <div><?= $escaper->escapeHtml(__('Disable Email Communications is set to Yes for this order\'s store view, so Magento does not build or send its order emails.')) ?></div>
+        </div>
+    <?php endif; ?>
+    <?php if (!$block->isLoggingEnabled()): ?>
+        <div class="message message-warning">
+            <div><?= $escaper->escapeHtml(__('Email Log is disabled, so new emails are not recorded.')) ?></div>
+        </div>
+    <?php endif; ?>
+    <div class="admin__data-grid-wrap">
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Time')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('To')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Subject')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Template')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Error')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php if (!$count): ?>
+                <tr class="data-grid-tr-no-data">
+                    <td class="empty-text" colspan="7"><?= $escaper->escapeHtml(__('No emails logged for this order.')) ?></td>
+                </tr>
+            <?php else: ?>
+                <?php foreach ($rows as $row): ?>
+                    <?php $status = (int)$row->getData('status'); ?>
+                    <tr>
+                        <td><?= $escaper->escapeHtml($formatter->formatDate($row->getData('created_at'))) ?></td>
+                        <td><span class="<?= $escaper->escapeHtmlAttr($formatter->getStatusClass($status)) ?>"><span><?= $escaper->escapeHtml($formatter->getStatusLabel($status)) ?></span></span></td>
+                        <td><?= $escaper->escapeHtml((string)$row->getData('to_email')) ?></td>
+                        <td><?= $escaper->escapeHtml((string)$row->getData('subject')) ?></td>
+                        <td><?= $escaper->escapeHtml($formatter->getTemplateLabel((string)$row->getData('template_id'))) ?></td>
+                        <td><?= $escaper->escapeHtml((string)$row->getData('error_message')) ?></td>
+                        <td><a href="<?= $escaper->escapeUrl($block->getViewUrl((int)$row->getData('log_id'))) ?>"><?= $escaper->escapeHtml(__('View')) ?></a></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+    <p><a href="<?= $escaper->escapeUrl($block->getGridUrl()) ?>"><?= $escaper->escapeHtml(__('Open these emails in System > Tools > Email Log')) ?></a></p>
+</section>

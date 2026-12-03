@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mconnect_email_log" resource="default" engine="innodb" comment="M-Connect Email Log">
+        <column xsi:type="int" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At UTC"/>
+        <column xsi:type="smallint" name="status" unsigned="true" nullable="false" identity="false" default="0" comment="1 Sent 2 Failed 3 Not Sent Email Disabled"/>
+        <column xsi:type="varchar" name="to_email" nullable="false" length="255" default="" comment="First To Address"/>
+        <column xsi:type="text" name="recipients" nullable="true" comment="All To Addresses"/>
+        <column xsi:type="text" name="cc" nullable="true" comment="Cc Addresses"/>
+        <column xsi:type="text" name="bcc" nullable="true" comment="Bcc Addresses"/>
+        <column xsi:type="varchar" name="sender" nullable="false" length="255" default="" comment="From Address"/>
+        <column xsi:type="varchar" name="subject" nullable="false" length="512" default="" comment="Subject"/>
+        <column xsi:type="varchar" name="template_id" nullable="false" length="255" default="" comment="Template Identifier"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="true" identity="false" comment="Store ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="true" identity="false" comment="Order Entity ID"/>
+        <column xsi:type="varchar" name="order_increment_id" nullable="true" length="50" comment="Order Number"/>
+        <column xsi:type="text" name="error_message" nullable="true" comment="Error Message"/>
+        <column xsi:type="varchar" name="body_type" nullable="false" length="10" default="" comment="html or text"/>
+        <column xsi:type="mediumtext" name="body" nullable="true" comment="Message Body"/>
+        <column xsi:type="int" name="resent_from" unsigned="true" nullable="true" identity="false" comment="Original Log ID When Resent"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="log_id"/>
+        </constraint>
+        <index referenceId="MCONNECT_EMAIL_LOG_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+        <index referenceId="MCONNECT_EMAIL_LOG_STATUS_CREATED_AT" indexType="btree">
+            <column name="status"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="MCONNECT_EMAIL_LOG_ORDER_ID" indexType="btree">
+            <column name="order_id"/>
+        </index>
+        <index referenceId="MCONNECT_EMAIL_LOG_ORDER_INCREMENT_ID" indexType="btree">
+            <column name="order_increment_id"/>
+        </index>
+        <index referenceId="MCONNECT_EMAIL_LOG_TO_EMAIL" indexType="btree">
+            <column name="to_email"/>
+        </index>
+        <index referenceId="MCONNECT_EMAIL_LOG_TEMPLATE_ID" indexType="btree">
+            <column name="template_id"/>
+        </index>
+        <index referenceId="MCONNECT_EMAIL_LOG_RESENT_FROM" indexType="btree">
+            <column name="resent_from"/>
+        </index>
+    </table>
+</schema>

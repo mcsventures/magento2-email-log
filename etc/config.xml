@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <mconnect_email_log>
+            <general>
+                <enabled>1</enabled>
+                <retention_days>60</retention_days>
+            </general>
+            <body>
+                <enabled>0</enabled>
+                <retention_days>14</retention_days>
+            </body>
+            <resend>
+                <enabled>0</enabled>
+            </resend>
+            <notice>
+                <enabled>1</enabled>
+            </notice>
+        </mconnect_email_log>
+    </default>
+</config>

@@ -1,0 +1,81 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\EmailLog\ViewModel\LogView $viewModel */
+/** @var \Mconnect\EmailLog\ViewModel\Formatter $formatter */
+$viewModel = $block->getData('view_model');
+$formatter = $block->getData('formatter');
+$row = $viewModel->getRow();
+?>
+<?php if ($row === null): ?>
+    <div class="message message-error"><div><?= $escaper->escapeHtml(__('This log entry no longer exists.')) ?></div></div>
+<?php else: ?>
+    <?php $status = (int)$row['status']; ?>
+    <div class="page-actions-buttons" style="margin-bottom:20px;">
+        <a class="action-default back" href="<?= $escaper->escapeUrl($viewModel->getIndexUrl()) ?>"><span><?= $escaper->escapeHtml(__('Back to Email Log')) ?></span></a>
+        <?php if ($viewModel->canResend()): ?>
+            <a class="action-primary" href="<?= $escaper->escapeUrl($viewModel->getResendConfirmUrl((int)$row['log_id'])) ?>"><span><?= $escaper->escapeHtml(__('Resend')) ?></span></a>
+        <?php endif; ?>
+    </div>
+    <?php $hint = $viewModel->getResendHint(); ?>
+    <?php if ($hint !== ''): ?>
+        <p><em><?= $escaper->escapeHtml($hint) ?></em></p>
+    <?php endif; ?>
+    <table class="admin__table-secondary">
+        <tbody>
+        <tr><th><?= $escaper->escapeHtml(__('Log ID')) ?></th><td><?= (int)$row['log_id'] ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Time')) ?></th><td><?= $escaper->escapeHtml($formatter->formatDate((string)$row['created_at'])) ?></td></tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+            <td><span class="<?= $escaper->escapeHtmlAttr($formatter->getStatusClass($status)) ?>"><span><?= $escaper->escapeHtml($formatter->getStatusLabel($status)) ?></span></span></td>
+        </tr>
+        <?php if (!empty($row['error_message'])): ?>
+            <tr><th><?= $escaper->escapeHtml(__('Error')) ?></th><td><?= $escaper->escapeHtml((string)$row['error_message']) ?></td></tr>
+        <?php endif; ?>
+        <tr><th><?= $escaper->escapeHtml(__('To')) ?></th><td><?= $escaper->escapeHtml((string)$row['recipients']) ?></td></tr>
+        <?php if (!empty($row['cc'])): ?>
+            <tr><th><?= $escaper->escapeHtml(__('Cc')) ?></th><td><?= $escaper->escapeHtml((string)$row['cc']) ?></td></tr>
+        <?php endif; ?>
+        <?php if (!empty($row['bcc'])): ?>
+            <tr><th><?= $escaper->escapeHtml(__('Bcc')) ?></th><td><?= $escaper->escapeHtml((string)$row['bcc']) ?></td></tr>
+        <?php endif; ?>
+        <tr><th><?= $escaper->escapeHtml(__('From')) ?></th><td><?= $escaper->escapeHtml((string)$row['sender']) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Subject')) ?></th><td><?= $escaper->escapeHtml((string)$row['subject']) ?></td></tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Template')) ?></th>
+            <td>
+                <?= $escaper->escapeHtml($formatter->getTemplateLabel((string)$row['template_id'])) ?>
+                <?php if ((string)$row['template_id'] !== ''): ?>
+                    <br><code><?= $escaper->escapeHtml((string)$row['template_id']) ?></code>
+                <?php endif; ?>
+            </td>
+        </tr>
+        <tr><th><?= $escaper->escapeHtml(__('Store')) ?></th><td><?= $escaper->escapeHtml($formatter->getStoreName($row['store_id'])) ?></td></tr>
+        <?php if (!empty($row['order_id'])): ?>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Order')) ?></th>
+                <td>
+                    <a href="<?= $escaper->escapeUrl($viewModel->getOrderUrl((int)$row['order_id'])) ?>"><?= $escaper->escapeHtml((string)($row['order_increment_id'] ?: $row['order_id'])) ?></a>
+                    <?php if (!empty($row['order_increment_id'])): ?>
+                        &nbsp;(<a href="<?= $escaper->escapeUrl($viewModel->getOrderLogUrl((string)$row['order_increment_id'])) ?>"><?= $escaper->escapeHtml(__('all emails for this order')) ?></a>)
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endif; ?>
+        <?php if (!empty($row['resent_from'])): ?>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Resend of')) ?></th>
+                <td><a href="<?= $escaper->escapeUrl($viewModel->getViewUrl((int)$row['resent_from'])) ?>">#<?= (int)$row['resent_from'] ?></a></td>
+            </tr>
+        <?php endif; ?>
+        </tbody>
+    </table>
+    <h2 class="admin__page-section-title"><span class="title"><?= $escaper->escapeHtml(__('Message Body')) ?></span></h2>
+    <?php if (empty($row['body'])): ?>
+        <p><?= $escaper->escapeHtml(__('Body not stored. Turn on Store Message Body in Stores > Configuration > M-Connect Media > Email Log to keep bodies of future emails.')) ?></p>
+    <?php elseif ((string)$row['body_type'] === 'html'): ?>
+        <iframe sandbox="" referrerpolicy="no-referrer" title="<?= $escaper->escapeHtmlAttr(__('Message Body')) ?>" style="width:100%;height:700px;border:1px solid #ccc;background:#fff;" srcdoc="<?= $escaper->escapeHtmlAttr($viewModel->getPreviewHtml()) ?>"></iframe>
+    <?php else: ?>
+        <pre style="white-space:pre-wrap;border:1px solid #ccc;padding:10px;background:#fff;"><?= $escaper->escapeHtml((string)$row['body']) ?></pre>
+    <?php endif; ?>
+<?php endif; ?>

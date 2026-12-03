@@ -1,0 +1,35 @@
+{
+    "mconnect_email_log": {
+        "column": {
+            "log_id": true,
+            "created_at": true,
+            "status": true,
+            "to_email": true,
+            "recipients": true,
+            "cc": true,
+            "bcc": true,
+            "sender": true,
+            "subject": true,
+            "template_id": true,
+            "store_id": true,
+            "order_id": true,
+            "order_increment_id": true,
+            "error_message": true,
+            "body_type": true,
+            "body": true,
+            "resent_from": true
+        },
+        "index": {
+            "MCONNECT_EMAIL_LOG_CREATED_AT": true,
+            "MCONNECT_EMAIL_LOG_STATUS_CREATED_AT": true,
+            "MCONNECT_EMAIL_LOG_ORDER_ID": true,
+            "MCONNECT_EMAIL_LOG_ORDER_INCREMENT_ID": true,
+            "MCONNECT_EMAIL_LOG_TO_EMAIL": true,
+            "MCONNECT_EMAIL_LOG_TEMPLATE_ID": true,
+            "MCONNECT_EMAIL_LOG_RESENT_FROM": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

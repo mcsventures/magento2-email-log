@@ -1,0 +1,111 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\EmailLog\ViewModel\LogList $viewModel */
+/** @var \Mconnect\EmailLog\ViewModel\Formatter $formatter */
+$viewModel = $block->getData('view_model');
+$formatter = $block->getData('formatter');
+$filters = $viewModel->getFilters();
+$page = $viewModel->getCurrentPage();
+$lastPage = $viewModel->getLastPage();
+$total = $viewModel->getTotal();
+$rows = $viewModel->getRows();
+?>
+<?php if (!$viewModel->isLoggingEnabled()): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('Email Log is disabled. New emails are not recorded. Enable it in Stores > Configuration > M-Connect Media > Email Log.')) ?></div>
+    </div>
+<?php endif; ?>
+<?php if ($viewModel->isSendingDisabledByDefault()): ?>
+    <div class="message message-error">
+        <div><?= $escaper->escapeHtml(__('Disable Email Communications is set to Yes at default scope. Magento is not sending email. Check Stores > Configuration > Advanced > System > Mail Sending Settings.')) ?></div>
+    </div>
+<?php endif; ?>
+<form method="get" action="<?= $escaper->escapeUrl($viewModel->getFilterActionUrl()) ?>" class="admin__data-grid-header">
+    <div class="admin__field-control" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:15px;">
+        <label>
+            <span><?= $escaper->escapeHtml(__('Status')) ?></span><br>
+            <select name="status" class="admin__control-select">
+                <?php foreach ($formatter->getStatusOptions() as $value => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr((string)$value) ?>"<?= $filters['status'] === (string)$value ? ' selected="selected"' : '' ?>><?= $escaper->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label>
+            <span><?= $escaper->escapeHtml(__('Recipient starts with')) ?></span><br>
+            <input type="text" name="to" class="admin__control-text" value="<?= $escaper->escapeHtmlAttr($filters['to']) ?>">
+        </label>
+        <label>
+            <span><?= $escaper->escapeHtml(__('Order #')) ?></span><br>
+            <input type="text" name="order" class="admin__control-text" value="<?= $escaper->escapeHtmlAttr($filters['order']) ?>">
+        </label>
+        <label>
+            <span><?= $escaper->escapeHtml(__('Template ID')) ?></span><br>
+            <input type="text" name="template" class="admin__control-text" value="<?= $escaper->escapeHtmlAttr($filters['template']) ?>">
+        </label>
+        <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Filter')) ?></span></button>
+        <a href="<?= $escaper->escapeUrl($viewModel->getFilterActionUrl()) ?>"><?= $escaper->escapeHtml(__('Reset')) ?></a>
+        <span><?= $escaper->escapeHtml(__('%1 records', $total)) ?></span>
+    </div>
+</form>
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('ID')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Time')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Status')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('To')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Subject')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Template')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Order #')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Store')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (!$total): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="9"><?= $escaper->escapeHtml(__('No emails logged yet.')) ?></td>
+            </tr>
+        <?php else: ?>
+            <?php foreach ($rows as $row): ?>
+                <?php $status = (int)$row->getData('status'); ?>
+                <tr>
+                    <td><?= (int)$row->getData('log_id') ?></td>
+                    <td><?= $escaper->escapeHtml($formatter->formatDate($row->getData('created_at'))) ?></td>
+                    <td>
+                        <span class="<?= $escaper->escapeHtmlAttr($formatter->getStatusClass($status)) ?>"><span><?= $escaper->escapeHtml($formatter->getStatusLabel($status)) ?></span></span>
+                        <?php if ($row->getData('resent_from')): ?>
+                            <br><small><?= $escaper->escapeHtml(__('Resend of #%1', (int)$row->getData('resent_from'))) ?></small>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $escaper->escapeHtml((string)$row->getData('recipients')) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$row->getData('subject')) ?></td>
+                    <td><?= $escaper->escapeHtml($formatter->getTemplateLabel((string)$row->getData('template_id'))) ?></td>
+                    <td>
+                        <?php if ($row->getData('order_id')): ?>
+                            <a href="<?= $escaper->escapeUrl($viewModel->getOrderUrl((int)$row->getData('order_id'))) ?>"><?= $escaper->escapeHtml((string)($row->getData('order_increment_id') ?: $row->getData('order_id'))) ?></a>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $escaper->escapeHtml($formatter->getStoreName($row->getData('store_id'))) ?></td>
+                    <td><a href="<?= $escaper->escapeUrl($viewModel->getViewUrl((int)$row->getData('log_id'))) ?>"><?= $escaper->escapeHtml(__('View')) ?></a></td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+<?php if ($lastPage > 1): ?>
+    <div class="admin__data-grid-pager-wrap">
+        <?php if ($page > 1): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1)) ?>"><?= $escaper->escapeHtml(__('First')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page - 1)) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
+        <?php endif; ?>
+        &nbsp;<?= $escaper->escapeHtml(__('Page %1 of %2', $page, $lastPage)) ?>&nbsp;
+        <?php if ($page < $lastPage): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page + 1)) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($lastPage)) ?>"><?= $escaper->escapeHtml(__('Last')) ?></a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>

@@ -1,0 +1,32 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\EmailLog\ViewModel\LogView $viewModel */
+/** @var \Mconnect\EmailLog\ViewModel\Formatter $formatter */
+$viewModel = $block->getData('view_model');
+$formatter = $block->getData('formatter');
+$row = $viewModel->getRow();
+?>
+<?php if ($row === null || !$viewModel->canResend()): ?>
+    <div class="message message-error"><div><?= $escaper->escapeHtml(__('This email cannot be resent.')) ?></div></div>
+<?php else: ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('This sends the stored message again, with the same subject and body. Check the address before you confirm.')) ?></div>
+    </div>
+    <table class="admin__table-secondary">
+        <tbody>
+        <tr><th><?= $escaper->escapeHtml(__('Original email')) ?></th><td>#<?= (int)$row['log_id'] ?>, <?= $escaper->escapeHtml($formatter->formatDate((string)$row['created_at'])) ?>, <?= $escaper->escapeHtml($formatter->getStatusLabel((int)$row['status'])) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Send to')) ?></th><td><?= $escaper->escapeHtml(implode(', ', $viewModel->getResendRecipients())) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('From')) ?></th><td><?= $escaper->escapeHtml((string)$row['sender']) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Subject')) ?></th><td><?= $escaper->escapeHtml((string)$row['subject']) ?></td></tr>
+        </tbody>
+    </table>
+    <p><?= $escaper->escapeHtml(__('Cc and Bcc addresses of the original are not included.')) ?></p>
+    <form method="post" action="<?= $escaper->escapeUrl($viewModel->getResendPostUrl()) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+        <input type="hidden" name="id" value="<?= (int)$row['log_id'] ?>">
+        <input type="hidden" name="confirm" value="1">
+        <button type="submit" class="action-primary"><span><?= $escaper->escapeHtml(__('Yes, resend this email')) ?></span></button>
+        &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getViewUrl((int)$row['log_id'])) ?>"><?= $escaper->escapeHtml(__('Cancel')) ?></a>
+    </form>
+<?php endif; ?>
