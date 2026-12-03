@@ -25,19 +25,25 @@ Two settings cause a lot of these tickets. "Disable Email Communications" set to
 Logging problems are written to `var/log/email_log.log` and never stop an email. When the transport throws an error, the module records it and rethrows the same exception, so order placement and every other caller behave as before.
 
 <!-- mcm-screenshots:start -->
+## Video guide
+
+[![Email Log for Magento 2 video guide](docs/guide-poster.jpg)](docs/guide.mp4)
+
+Click the image to watch the video guide (MP4).
+
 ## Screenshots
 
-![Email Log for Magento 2: Email log grid](docs/email-log-grid.png)
-*Email log grid*
+![Email Log for Magento 2: Every email the store sent](docs/email-log-grid.png)
+*Every email the store sent* Search by recipient, order number or template to answer "did the email go out?" in seconds, with the time, subject, template and a SENT or FAILED status.
 
-![Email Log for Magento 2: Failed email](docs/failed-email.png)
-*Failed email*
+![Email Log for Magento 2: A failed email with the reason](docs/failed-email.png)
+*A failed email with the reason* When sending fails, the row is marked FAILED and keeps the exact error, here a mail server that refused the connection, so you know what to fix.
 
-![Email Log for Magento 2: Order email body](docs/order-email-body.png)
-*Order email body*
+![Email Log for Magento 2: The stored message and Resend](docs/order-email-body.png)
+*The stored message and Resend* With body storage on, you can read exactly what the customer received. Resend sends the same message again after a confirm step and logs the new copy.
 
-![Email Log for Magento 2: Order view tab](docs/order-view-tab.png)
-*Order view tab*
+![Email Log for Magento 2: Email Log tab on the order](docs/order-view-tab.png)
+*Email Log tab on the order* Each order page lists the emails sent for it: confirmation, invoice and shipment, with status and a link to each message.
 
 ![Email Log for Magento 2, step by step](docs/flow.gif)
 
