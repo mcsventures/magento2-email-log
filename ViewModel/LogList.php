@@ -122,7 +122,11 @@ class LogList implements ArgumentInterface
 
     private function clean(string $value, int $length): string
     {
-        return substr(trim($value), 0, $length);
+        $value = trim($value);
+        if (function_exists('mb_substr')) {
+            return mb_substr($value, 0, $length, 'UTF-8');
+        }
+        return substr($value, 0, $length);
     }
 
     private function getBaseCollection(): Collection
