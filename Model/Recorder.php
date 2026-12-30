@@ -61,19 +61,19 @@ class Recorder
     }
 
     /**
-     * Password reset, set-password and account confirmation emails carry one-time links. Their body is never stored,
-     * so it can't be read in the admin or sent again with Resend.
+     * Password reset, set-password, account confirmation and two-factor setup emails carry one-time links. Their body
+     * is never stored, so it can't be read in the admin or sent again with Resend.
      *
      * @param array<string, mixed> $message
      */
     private function isSensitive(string $templateId, array $message): bool
     {
-        if (preg_match('/password|forgot|reset|confirm|token/i', $templateId)) {
+        if (preg_match('/password|forgot|reset|confirm|token|^tfa_|identity_verify/i', $templateId)) {
             return true;
         }
         $body = isset($message['body']) ? (string)$message['body'] : '';
         return $body !== '' && (bool)preg_match(
-            '#/(resetpassword|createpassword|confirm)/|[?&](token|key)=[A-Za-z0-9]{16,}#i',
+            '#/(resetpassword|createpassword|confirm|tfat)/|[?&](token|key)=[A-Za-z0-9]{16,}|[?&;]tfat=#i',
             $body
         );
     }
