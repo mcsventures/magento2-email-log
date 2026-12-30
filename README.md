@@ -18,7 +18,7 @@ Two settings cause a lot of these tickets. "Disable Email Communications" set to
 - Shows the log under **System > Tools > Email Log**, newest first, 50 rows per page, with filters for status, recipient (starts with), order number and template ID. Each row has a view page.
 - Adds an **Email Log** tab to the admin order view with the emails for that order.
 - Shows an admin system message when Disable Email Communications is Yes at default scope or for any store view.
-- **Message body (optional, off by default).** When you turn it on, the HTML or text body is stored and shown on the view page inside a sandboxed frame that cannot run scripts. The preview leaves out web fonts, which the sandbox would block. Bodies over 1 MB are skipped, and so are password reset, set-password and account confirmation emails, because they carry one-time links. Stored bodies are cleared after 14 days.
+- **Message body (optional, off by default).** When you turn it on, the HTML or text body is stored and shown on the view page inside a sandboxed frame that cannot run scripts. The preview leaves out web fonts, which the sandbox would block. Bodies over 1 MB are skipped, and so are password reset, set-password, account confirmation and two-factor setup emails, because they carry one-time links. Stored bodies are cleared after 14 days.
 - **Resend (optional, off by default).** For a message with a stored body, a Resend button opens a confirm page. After you confirm, the same subject and body go again to the original To addresses. The resend is logged as a new row linked to the original. Admin users need the "Resend Logged Emails" role resource.
 - A daily cron job first clears bodies older than 14 days, then deletes rows older than 60 days, 1,000 rows at a time. It starts no new batch after 20 seconds, so a large backlog is cleared over several runs.
 
@@ -82,7 +82,7 @@ Role resources: "Email Log" (System > Tools) to see the log and the order tab, "
 | | |
 |---|---|
 | Magento | Open Source or Adobe Commerce 2.4.4 or later |
-| Tested on | 2.4.8 and 2.4.9 |
+| Tested on | 2.4.8 and 2.4.9. The changes in 1.0.2: 2.4.8 only |
 | PHP | 7.4 or later (any version your Magento release supports) |
 | Modules | `Magento_Backend`, `Magento_Config`, `Magento_Email`, `Magento_Sales`, `Magento_Store` |
 

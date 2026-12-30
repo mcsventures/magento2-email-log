@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 - 2026-12-31
+- Security: the body of two-factor setup emails is never stored any more. With Store Message Body on (it is off by default), an admin who could open the Email Log could read the setup link of another admin. Password reset, set-password and account confirmation emails were already left out.
+- Bodies stored by an earlier version stay until the cleanup job clears them (14 days by default). To clear the two-factor ones now, run `UPDATE mconnect_email_log SET body = NULL WHERE template_id LIKE 'tfa%' OR template_id LIKE '%identity_verify%' OR body LIKE '%tfat%';`.
+- Fixed: a long search text in a script such as Cyrillic or Japanese in the To filter ended in a database error, because it was cut in the middle of a letter.
+
 ## 1.0.1 - 2026-12-17
 - Works on PHP 8.5: the message context no longer uses SplObjectStorage methods that PHP 8.5 deprecates (Magento turned the deprecation into an error and emails were not sent).
 
